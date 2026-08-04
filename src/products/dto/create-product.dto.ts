@@ -6,6 +6,7 @@ export class CreateProductDto {
   name: string;
 
   @IsNumber()
+  @Min(0)
   price: number;
 
   @IsNumber()
