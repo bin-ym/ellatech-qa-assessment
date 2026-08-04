@@ -33,7 +33,7 @@ export class ProductsService {
     } catch (error: unknown) {
       if (
         error instanceof QueryFailedError &&
-        (error as any).code === '23505'
+        (error as QueryFailedError & { code?: string }).code === '23505'
       ) {
         throw new ConflictException('Product name already exists');
       }
@@ -120,11 +120,7 @@ export class ProductsService {
         data: updatedProduct,
       };
     } catch (error: unknown) {
-      if (error instanceof NotFoundException) throw error;
-      if (
-        error instanceof QueryFailedError &&
-        (error as any).code === '23505'
-      ) {
+      if ((error as QueryFailedError & { code?: string }).code === '23505') {
         throw new ConflictException('Product name already exists');
       }
       throw new HttpException(

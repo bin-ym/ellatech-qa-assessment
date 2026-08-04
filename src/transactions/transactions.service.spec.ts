@@ -1,12 +1,12 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { NotFoundException, ConflictException } from '@nestjs/common';
 import { TransactionsService } from './transactions.service';
 import { Transaction } from './entities/transaction.entity';
 import { User } from '../users/entities/user.entity';
 import { Product } from '../products/entities/product.entity';
 import { ProductStatus } from 'src/constants';
+import { CreateTransactionDto } from './dto/create-transaction.dto';
 
 type MockRepo = {
   findOne: jest.Mock;
@@ -56,7 +56,7 @@ describe('TransactionsService', () => {
         },
         {
           provide: getRepositoryToken(Product),
-          useValue: createMockRepo (),
+          useValue: createMockRepo(),
         },
       ],
     }).compile();
@@ -76,18 +76,18 @@ describe('TransactionsService', () => {
       const dto = { userId: 1, productId: 2, quantity: 30 };
       const productForThisTest = { ...mockProduct, quantity: 100 };
 
-      userRepo.findOne!.mockResolvedValue(mockUser);
-      productRepo.findOne!.mockResolvedValue(productForThisTest);
-      transactionRepo.create!.mockReturnValue({ ...dto, id: 1 });
-      transactionRepo.save!.mockResolvedValue({
+      userRepo.findOne.mockResolvedValue(mockUser);
+      productRepo.findOne.mockResolvedValue(productForThisTest);
+      transactionRepo.create.mockReturnValue({ ...dto, id: 1 });
+      transactionRepo.save.mockResolvedValue({
         id: 1,
         user: mockUser,
         product: productForThisTest,
         quantity: 30,
       });
-      productRepo.save!.mockResolvedValue(productForThisTest);
+      productRepo.save.mockResolvedValue(productForThisTest);
 
-      const result = await service.create(dto as any);
+      const result = await service.create(dto as CreateTransactionDto);
 
       expect(result.statusCode).toBe(201);
       expect(result.data?.quantity).toBe(30);
@@ -99,18 +99,18 @@ describe('TransactionsService', () => {
       // fresh object per test to avoid cross-test mutation leaking
       const productForThisTest = { ...mockProduct, quantity: 100 };
 
-      userRepo.findOne!.mockResolvedValue(mockUser);
-      productRepo.findOne!.mockResolvedValue(productForThisTest);
-      transactionRepo.create!.mockReturnValue({ ...dto, id: 1 });
-      transactionRepo.save!.mockResolvedValue({
+      userRepo.findOne.mockResolvedValue(mockUser);
+      productRepo.findOne.mockResolvedValue(productForThisTest);
+      transactionRepo.create.mockReturnValue({ ...dto, id: 1 });
+      transactionRepo.save.mockResolvedValue({
         id: 1,
         user: mockUser,
         product: productForThisTest,
         quantity: 30,
       });
-      productRepo.save!.mockImplementation((p) => Promise.resolve(p));
+      productRepo.save.mockImplementation((p) => Promise.resolve(p));
 
-      await service.create(dto as any);
+      await service.create(dto as CreateTransactionDto);
 
       // Expected (correct) behavior: 100 - 30 = 70
       // Current buggy behavior will actually leave productForThisTest.quantity at 130
@@ -119,9 +119,9 @@ describe('TransactionsService', () => {
 
     it('should throw NotFoundException when userId does not exist', async () => {
       const dto = { userId: 999, productId: 2, quantity: 5 };
-      userRepo.findOne!.mockResolvedValue(null);
+      userRepo.findOne.mockResolvedValue(null);
 
-      await expect(service.create(dto as any)).rejects.toThrow(
+      await expect(service.create(dto as CreateTransactionDto)).rejects.toThrow(
         NotFoundException,
       );
       expect(productRepo.findOne).not.toHaveBeenCalled();
@@ -129,10 +129,10 @@ describe('TransactionsService', () => {
 
     it('should throw NotFoundException when productId does not exist', async () => {
       const dto = { userId: 1, productId: 999, quantity: 5 };
-      userRepo.findOne!.mockResolvedValue(mockUser);
-      productRepo.findOne!.mockResolvedValue(null);
+      userRepo.findOne.mockResolvedValue(mockUser);
+      productRepo.findOne.mockResolvedValue(null);
 
-      await expect(service.create(dto as any)).rejects.toThrow(
+      await expect(service.create(dto as CreateTransactionDto)).rejects.toThrow(
         NotFoundException,
       );
     });
@@ -141,10 +141,10 @@ describe('TransactionsService', () => {
       const dto = { userId: 1, productId: 2, quantity: 9999 };
       const productForThisTest = { ...mockProduct, quantity: 100 };
 
-      userRepo.findOne!.mockResolvedValue(mockUser);
-      productRepo.findOne!.mockResolvedValue(productForThisTest);
+      userRepo.findOne.mockResolvedValue(mockUser);
+      productRepo.findOne.mockResolvedValue(productForThisTest);
 
-      await expect(service.create(dto as any)).rejects.toThrow(
+      await expect(service.create(dto as CreateTransactionDto)).rejects.toThrow(
         ConflictException,
       );
       expect(transactionRepo.save).not.toHaveBeenCalled();
@@ -156,18 +156,18 @@ describe('TransactionsService', () => {
       const dto = { userId: 1, productId: 2, quantity: 10 };
       const productForThisTest = { ...mockProduct, quantity: 10 };
 
-      userRepo.findOne!.mockResolvedValue(mockUser);
-      productRepo.findOne!.mockResolvedValue(productForThisTest);
-      transactionRepo.create!.mockReturnValue({ ...dto, id: 1 });
-      transactionRepo.save!.mockResolvedValue({
+      userRepo.findOne.mockResolvedValue(mockUser);
+      productRepo.findOne.mockResolvedValue(productForThisTest);
+      transactionRepo.create.mockReturnValue({ ...dto, id: 1 });
+      transactionRepo.save.mockResolvedValue({
         id: 1,
         user: mockUser,
         product: productForThisTest,
         quantity: 10,
       });
-      productRepo.save!.mockImplementation((p) => Promise.resolve(p));
+      productRepo.save.mockImplementation((p) => Promise.resolve(p));
 
-      await service.create(dto as any);
+      await service.create(dto as CreateTransactionDto);
 
       expect(productForThisTest.quantity).toBe(0);
       expect(productForThisTest.status).toBe(ProductStatus.OUT_OF_STOCK);
@@ -182,7 +182,7 @@ describe('TransactionsService', () => {
         product: mockProduct,
         quantity: 5,
       };
-      transactionRepo.findOne!.mockResolvedValue(mockTransaction);
+      transactionRepo.findOne.mockResolvedValue(mockTransaction);
 
       const result = await service.findOne(3);
 
@@ -191,7 +191,7 @@ describe('TransactionsService', () => {
     });
 
     it('should throw NotFoundException when transaction does not exist', async () => {
-      transactionRepo.findOne!.mockResolvedValue(null);
+      transactionRepo.findOne.mockResolvedValue(null);
 
       await expect(service.findOne(999999)).rejects.toThrow(NotFoundException);
     });
@@ -202,7 +202,7 @@ describe('TransactionsService', () => {
       const mockTransactions = [
         { id: 1, user: mockUser, product: mockProduct, quantity: 5 },
       ];
-      transactionRepo.find!.mockResolvedValue(mockTransactions);
+      transactionRepo.find.mockResolvedValue(mockTransactions);
 
       const result = await service.findAll();
 
